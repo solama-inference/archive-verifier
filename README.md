@@ -1,4 +1,4 @@
-# SOLAMA Archive Verifier
+![SOLAMA AI — Archive Verifier](docs/header.svg)
 
 Reconstruct the original V1 model weights from signed Solana transactions. The verifier checks the publisher, the instruction format, the location of each packet and the SHA-256 of each assembled piece.
 
@@ -17,6 +17,8 @@ The included sample is piece 17. Its 105 transactions contain 104,260 bytes of m
 ```text
 d1ab02bedcc156d8f26bfbf246312c9d7e02ff38d00b35ba2d2d076cca61d013
 ```
+
+![V1 packet counts by piece. Pieces 1–61 carry weights, 62–64 carry the corpus and code, and 65 carries the manifest. Piece 17 has 105 packets.](docs/figure.svg)
 
 ## Rebuild the complete model
 
