@@ -1,0 +1,54 @@
+# SOLAMA Archive Verifier
+
+Reconstruct the original V1 model weights from signed Solana transactions. The verifier checks the publisher, the instruction format, the location of each packet and the SHA-256 of each assembled piece.
+
+[Archive](https://solama.tech) · [Packet format](FORMAT.md) · [Example transaction](https://solscan.io/tx/2FUhnkQHvWUUYDdGXvf8LzVftecn52x2azVd2DmBFMfV65JaEDVVtSdoTiRixhqMLUi3VLXymhAzwyv9JtDbDSfe)
+
+## Verify one piece offline
+
+Use Node.js 24 or later. No package installation, RPC endpoint or wallet is required.
+
+```sh
+node verify.mjs
+```
+
+The included sample is piece 17. Its 105 transactions contain 104,260 bytes of model weights. The expected piece digest is
+
+```text
+d1ab02bedcc156d8f26bfbf246312c9d7e02ff38d00b35ba2d2d076cca61d013
+```
+
+## Rebuild the complete model
+
+The following command downloads the 65 wire bundles from solama.tech. It verifies the manifest first, authenticates 6,630 signed messages and writes the weights only after all checks pass. It refuses to overwrite an existing file.
+
+```sh
+node verify.mjs --mirror --out solama.f16
+```
+
+For a local archive, supply a directory containing `1.bin` through `65.bin`. Omit `--out` to verify without writing weights.
+
+```sh
+node verify.mjs --dir ./packets
+```
+
+The expected file is 6,359,808 bytes. The SHA-256 of the complete weight file is
+
+```text
+8da55c99fc19079dfe0ae353384e93682b85e5c589337b151d2cae6239c57bd0
+```
+
+## What a successful run establishes
+
+Each transaction matches the pinned signature index and passes Ed25519 verification. Each piece matches a digest in the pinned manifest. The verifier never executes downloaded code.
+
+A valid signature alone cannot establish inclusion or finality. For an independent chain check, query an archival mainnet provider with [getTransaction](https://solana.com/docs/rpc/http/gettransaction), request finalized commitment and base64 encoding, confirm a successful execution and compare the returned transaction bytes. The index uses one array per piece, in packet order.
+
+## Tests
+
+```sh
+node --test
+```
+
+The tests cover tampered bytes, truncated and reordered packets, a substituted signer, incorrect manifests and incomplete assemblies. See [SECURITY.md](SECURITY.md) for the trust assumptions.
+
